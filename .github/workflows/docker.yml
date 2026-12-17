@@ -1,5 +1,5 @@
 
-name: Build Lambda Layer (Python 3.12)
+name: Build Lambda Layer (Python 3.7)
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout code
@@ -17,27 +17,25 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.7"
 
       - name: Create layer folder
         run: mkdir -p python
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
+          python -m pip install --upgrade "pip<24.1"
           python -m pip install \
             --platform manylinux2014_x86_64 \
             --implementation cp \
-            --python-version 3.12 \
+            --python-version 3.7 \
             --only-binary=:all: \
-            PyMuPDF -t python
+            "PyMuPDF==1.21.1" \
+            -t python
 
-      - name: Debug folder contents
-        run: ls -R python
-
-      - name: Test PyMuPDF installation
+      - name: Test installation
         run: |
-          PYTHONPATH=python python -c "import fitz; print('PyMuPDF version:', fitz.VersionBind)"
+          PYTHONPATH=python python -c "import fitz; print(fitz.VersionBind)"
 
       - name: Create zip
         run: |
@@ -48,5 +46,5 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: pymupdf-layer-python312
+          name: pymupdf-layer-python37
           path: pymupdf-layer.zip
